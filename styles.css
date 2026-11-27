@@ -586,11 +586,11 @@ button span { font-weight: 650; }
 .migas-interludio i:nth-child(2) { --dx: 4.4cqw; --dy: -.32cqw; --salto: -2.35cqw; --rotacion: -16deg; --miga: 1.15cqw; }
 .migas-interludio i:nth-child(3) { --dx: 3.8cqw; --dy: 1.6cqw; --salto: -.98cqw; --rotacion: 55deg; --miga: .5cqw; }
 .migas-interludio i:nth-child(4) { --dx: 4.9cqw; --dy: 1.4cqw; --salto: -1.3cqw; --rotacion: -27deg; --miga: .42cqw; }
-.interludio.contacto .palabra-cruje { animation: contacto-cruje 280ms ease-out both; }
-.interludio.contacto .migas-interludio i { animation: salto-miga 560ms cubic-bezier(.2,.55,.5,1) both; }
+.interludio.contacto .palabra-cruje { animation: contacto-cruje 620ms ease-out both; }
+.interludio.contacto .migas-interludio i { animation: salto-miga 1050ms cubic-bezier(.2,.55,.5,1) both; }
 @keyframes contacto-cruje {
-  24% { transform: translateY(.035em) rotate(-1.4deg); }
-  55% { transform: translateY(-.021em) rotate(.85deg); }
+  24% { transform: translateY(.065em) rotate(-2.8deg) scale(1.05); }
+  55% { transform: translateY(-.035em) rotate(1.6deg) scale(1.02); }
   100% { transform: none; }
 }
 @keyframes salto-miga {
@@ -625,11 +625,18 @@ button span { font-weight: 650; }
 .cristales-interludio, .sal-borde-interludio { aspect-ratio: 2; }
 .monarca-interludio { aspect-ratio: 1274 / 1234; }
 
+@keyframes aleteo-interludio {
+  50% { scale: .76 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .interludio.en-vuelo .monarca-interludio {
+    animation: aleteo-interludio 480ms ease-in-out infinite;
+    filter: drop-shadow(0 3px 5px #0a073d);
+  }
   .entrada-interludio .recorte-interludio,
   .entrada-interludio .palabra-sal,
   .entrada-interludio .palabra-pican {
-    animation: entrada-palabras 580ms cubic-bezier(.2, .75, .35, 1) var(--demora-palabra, 0ms) both;
+    animation: entrada-palabras 1000ms cubic-bezier(.2, .75, .35, 1) var(--demora-palabra, 0ms) both;
   }
   .renglon-sal .palabra-sal { --demora-palabra: 80ms; }
   .renglon-pican .recorte-interludio { --demora-palabra: 160ms; }
@@ -638,7 +645,7 @@ button span { font-weight: 650; }
   .despues-cruje { --demora-palabra: 390ms; }
 }
 @keyframes entrada-palabras {
-  0% { translate: 0 .17em; opacity: .84; }
+  0% { translate: 0 .28em; opacity: .72; }
   73% { translate: 0 -.025em; opacity: 1; }
   100% { translate: 0 0; opacity: 1; }
 }
@@ -1008,6 +1015,14 @@ button span { font-weight: 650; }
 .tarjetas-sabores li {
   position: relative;
   display: grid;
+}
+.tarjetas-sabores button {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  display: grid;
   grid-template-rows: auto 1fr;
   justify-items: center;
   align-items: center;
@@ -1023,7 +1038,7 @@ button span { font-weight: 650; }
 .tarjetas-sabores strong {
   font: 400 clamp(2.25rem, 5.25cqw, 5.15rem)/1 Bloc, Impact, sans-serif;
 }
-.tarjetas-sabores p {
+.tarjetas-sabores button span {
   margin: 0;
   font: 500 clamp(.93rem, 1.72cqw, 1.7rem)/1.43 Roboto, sans-serif;
   font-stretch: 79%;
@@ -1060,7 +1075,7 @@ button span { font-weight: 650; }
 @media (max-width: 700px) {
   .resumen-sabores { --separacion-tarjetas: 24px; }
   .tarjetas-sabores { width: min(82%, 350px); grid-template-columns: 1fr; }
-  .tarjetas-sabores li { gap: .55rem; padding: 1rem; }
+  .tarjetas-sabores button { gap: .55rem; padding: 1rem; }
   .tarjetas-sabores li:not(:last-child)::before {
     top: 100%;
     left: 50%;
@@ -1233,10 +1248,8 @@ main {
   position: relative;
   isolation: isolate;
   width: 100%;
-  max-width: none;
   background: var(--azul-transicion);
 }
-main > section { width: 100%; max-width: none; }
 .portada { z-index: 3; }
 .botana { z-index: 2; }
 .portada .papa { left: 64%; }
@@ -1269,4 +1282,131 @@ main > section { width: 100%; max-width: none; }
   .aterriza { padding-top: 13cqw; }
   .aterriza-papa-superior { width: 31%; right: -12%; top: -5cqw; }
   .aterriza-papa-lateral { top: 3%; }
+}
+
+/* Collage continuo en los márgenes de la interfaz. */
+body {
+  background: #1705bc url("assets/fondo-collage.png") center top / 100% auto repeat-y;
+}
+main { width: min(78%, 1550px); }
+@media (max-width: 700px) {
+  main { width: 100%; }
+}
+
+.nota-anaquel {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  background: var(--azul-transicion);
+  perspective: 850px;
+  padding-bottom: clamp(.85rem, 2cqw, 1.8rem);
+}
+.hoja-anaquel {
+  position: relative;
+  isolation: isolate;
+  transform-origin: center top;
+  padding: clamp(2rem, 4.25cqw, 4.1rem) 5.5% clamp(3rem, 7.2cqw, 7rem);
+  color: #1b1121;
+  text-align: center;
+}
+.hoja-anaquel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -22% -1.1% 0;
+  pointer-events: none;
+  background: url("assets/hoja-lavanda.png") center / 100% 100% no-repeat;
+}
+.hoja-anaquel h2 {
+  margin: 0 auto .6em;
+  max-width: 62ch;
+  font: 400 clamp(1.35rem, 2.8cqw, 2.75rem)/1.14 Bloc, Impact, sans-serif;
+}
+.hoja-anaquel p {
+  margin: 0 auto;
+  max-width: 82ch;
+  font: 500 clamp(1rem, 1.65cqw, 1.5rem)/1.45 Roboto, sans-serif;
+  font-stretch: 83%;
+  letter-spacing: .06em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nota-anaquel.pendiente .hoja-anaquel {
+    transform: rotateX(-82deg) scaleY(.32);
+    clip-path: inset(0 0 84%);
+    opacity: 0;
+  }
+  .nota-anaquel.desdoblada .hoja-anaquel {
+    animation: desdoblar-hoja-anaquel 880ms cubic-bezier(.21,.72,.28,1) both;
+  }
+}
+@keyframes desdoblar-hoja-anaquel {
+  0% { transform: rotateX(-82deg) scaleY(.32); clip-path: inset(0 0 84%); opacity: 0; filter: brightness(.76); }
+  42% { transform: rotateX(-43deg) scaleY(.76); clip-path: inset(0 0 35%); opacity: 1; filter: brightness(.91); }
+  72% { transform: rotateX(7deg) scaleY(1.013); clip-path: inset(0); filter: brightness(1.035); }
+  100% { transform: none; clip-path: inset(0); opacity: 1; filter: none; }
+}
+
+.antojo-anual { padding-bottom: 0; }
+.nota-anaquel { padding-bottom: clamp(1.8rem, 4.4cqw, 4rem); }
+.hoja-anaquel {
+  padding-bottom: clamp(4.4rem, 8.4cqw, 8rem);
+}
+.hoja-anaquel::before {
+  inset: -6px -1.1% -18%;
+}
+@media (max-width: 700px) {
+  .desplazamiento-anaquel { padding-bottom: 0; }
+}
+
+.lluvia-condimentos {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.control-condimentos {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 10;
+  padding: .45rem .75rem;
+  border: 1px solid #fff3cf80;
+  border-radius: 999px;
+  background: #17106a;
+  color: #fff3cf;
+  font: 500 .78rem/1.25 Roboto, sans-serif;
+  cursor: pointer;
+}
+
+.control-condimentos:focus-visible {
+  outline: 2px solid #e8ff00;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lluvia-condimentos, .control-condimentos { display: none; }
+}
+
+.tarjetas-sabores button {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.tarjetas-sabores button:is(:focus-visible, :active) {
+  box-shadow: 0 0 0 3px #fff0c8, 0 8px 20px #10075970;
+}
+.tarjetas-sabores button:focus-visible {
+  outline: 2px solid #fff0c8;
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tarjetas-sabores li:hover button {
+    transform: translateY(-5px) scale(1.035);
+    box-shadow: 0 0 0 2px #fff0c8, 0 8px 20px #10075970;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tarjetas-sabores li:hover button { transform: none; }
+  .tarjetas-sabores button { transition: none; }
 }

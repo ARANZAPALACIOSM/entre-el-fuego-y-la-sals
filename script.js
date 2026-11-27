@@ -59,7 +59,7 @@ function avanzar() {
 
 boton.addEventListener('click', () => {
   if (fotograma) return;
-  if (entradaIniciada || reducirMovimiento.matches) {
+  if (reducirMovimiento.matches) {
     avanzar();
     return;
   }
@@ -106,10 +106,6 @@ const indicio = document.querySelector('.indicio-sentimiento');
 const categorias = document.querySelector('.categorias-sentimiento');
 const botonesCategoria = Array.from(categorias.querySelectorAll('button'));
 const tactil = matchMedia('(hover: none), (pointer: coarse)');
-let entradaIniciada = false;
-let avanceEntrada = 0;
-let fotogramaEntrada = 0;
-let longitudEntrada = 0;
 
 const maximoMenciones = Math.max(...botonesCategoria.map(categoria => Number(categoria.dataset.menciones)));
 for (const categoria of botonesCategoria) {
@@ -141,19 +137,42 @@ grafica.addEventListener('pointermove', evento => {
   if (evento.pointerType === 'mouse') abrirGrafica();
 });
 origen.addEventListener('click', abrirGrafica);
+
+let contextoBarras;
+function habilitarTonos() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  contextoBarras ??= new Audio();
+  return contextoBarras.resume().catch(() => {});
+}
+document.addEventListener('click', habilitarTonos, { once: true, capture: true });
+
+const tonosBarras = [440, 554.37, 659.25];
+grafica.addEventListener('pointerover', evento => {
+  if (evento.pointerType !== 'mouse' || contextoBarras?.state !== 'running') return;
+  const barra = evento.target.closest('.barra');
+  if (!barra || barra.contains(evento.relatedTarget)) return;
+  const categoria = barra.closest('.categoria');
+  tocarTonoBreve(tonosBarras[botonesCategoria.indexOf(categoria)]);
+});
+
+function tocarTonoBreve(frecuencia) {
+  if (contextoBarras?.state !== 'running') return;
+  const inicio = contextoBarras.currentTime;
+  const nota = contextoBarras.createOscillator();
+  const volumen = contextoBarras.createGain();
+  nota.type = 'sine';
+  nota.frequency.value = frecuencia;
+  volumen.gain.setValueAtTime(.0001, inicio);
+  volumen.gain.exponentialRampToValueAtTime(.075, inicio + .015);
+  volumen.gain.exponentialRampToValueAtTime(.0001, inicio + .27);
+  nota.connect(volumen).connect(contextoBarras.destination);
+  nota.start(inicio);
+  nota.stop(inicio + .28);
+  nota.onended = () => { nota.disconnect(); volumen.disconnect(); };
+}
 tactil.addEventListener('change', actualizarIndicio);
 actualizarIndicio();
-
-function colocarEntrada() {
-  const distancia = avanceEntrada * longitudEntrada;
-  const punto = caminoEntrada.getPointAtLength(distancia);
-  const anterior = caminoEntrada.getPointAtLength(Math.max(0, distancia - 5));
-  const siguiente = caminoEntrada.getPointAtLength(Math.min(longitudEntrada, distancia + 5));
-  const giro = Math.atan2(siguiente.y - anterior.y, siguiente.x - anterior.x);
-  monarcaEntrada.style.left = `${punto.x}px`;
-  monarcaEntrada.style.top = `${punto.y}px`;
-  monarcaEntrada.style.setProperty('--giro', `${Math.sin(giro) * 27 * (1 - avanceEntrada ** 5)}deg`);
-}
 
 function dibujarEntrada() {
   const marco = lienzo.getBoundingClientRect();
@@ -163,52 +182,21 @@ function dibujarEntrada() {
   const anchoMonarca = monarcaEntrada.getBoundingClientRect().width;
   const llegadaX = marco.width * (movil.matches ? .225 : .18);
   const llegadaY = y - anchoMonarca * (movil.matches ? .31 : .13);
-  const curva = `M ${-anchoMonarca} ${y + 52}
-    C ${llegadaX * .13} ${y - 110} ${llegadaX * .38} ${y - 76} ${llegadaX * .53} ${y - 28}
-    S ${llegadaX * .82} ${y + 24} ${llegadaX} ${llegadaY}`;
+  const partidaX = Math.min(llegadaX * .82, marco.width * .14);
+  const partidaY = y + Math.min(145, marco.height * .22);
+  const curva = `M ${partidaX} ${partidaY}
+    C ${partidaX * .63} ${y + 48} ${llegadaX * 1.2} ${y + 18} ${llegadaX} ${llegadaY}`;
 
   estelaEntrada.setAttribute('viewBox', `0 0 ${marco.width} ${marco.height}`);
   caminoEntrada.setAttribute('d', curva);
   estelaAlOrigen.setAttribute('d', `M ${llegadaX} ${llegadaY} Q ${(llegadaX + x) / 2} ${y - 19} ${x} ${y}`);
-  longitudEntrada = caminoEntrada.getTotalLength();
-  colocarEntrada();
+  monarcaEntrada.style.left = llegadaX + "px";
+  monarcaEntrada.style.top = llegadaY + "px";
 }
 
-function iniciarEntrada() {
-  entradaIniciada = true;
-  cancelAnimationFrame(fotograma);
-  fotograma = 0;
-  monarca.style.visibility = 'hidden';
-  if (reducirMovimiento.matches) avanceEntrada = 1;
-  dibujarEntrada();
-  monarcaEntrada.classList.add('visible');
-  if (reducirMovimiento.matches) return;
-
-  const inicio = performance.now();
-  function volar(ahora) {
-    const tiempo = Math.min(1, (ahora - inicio) / 1600);
-    avanceEntrada = 1 - (1 - tiempo) ** 2;
-    colocarEntrada();
-    fotogramaEntrada = tiempo < 1 ? requestAnimationFrame(volar) : 0;
-  }
-  fotogramaEntrada = requestAnimationFrame(volar);
-}
-
-const observarEntrada = new IntersectionObserver(([entrada]) => {
-  if (entrada.intersectionRatio < .2) return;
-  observarEntrada.disconnect();
-  iniciarEntrada();
-}, { threshold: .2 });
-observarEntrada.observe(lienzo);
 new ResizeObserver(dibujarEntrada).observe(lienzo);
-reducirMovimiento.addEventListener('change', () => {
-  if (!reducirMovimiento.matches || !fotogramaEntrada) return;
-  cancelAnimationFrame(fotogramaEntrada);
-  fotogramaEntrada = 0;
-  avanceEntrada = 1;
-  colocarEntrada();
-});
 dibujarEntrada();
+monarcaEntrada.classList.add('visible');
 
 const interludio = document.querySelector('.interludio');
 const estelaInterludio = interludio.querySelector('.estela-interludio');
@@ -287,15 +275,16 @@ function iniciarInterludio() {
   interludioIniciado = true;
   if (reducirMovimiento.matches) return;
 
-  interludio.classList.add('entrada-interludio');
+  interludio.classList.add('entrada-interludio', 'en-vuelo');
   monarcaInterludio.classList.add('visible');
   const inicio = performance.now();
   function volar(ahora) {
-    const tiempo = Math.min(1, (ahora - inicio) / 2250);
+    const tiempo = Math.min(1, (ahora - inicio) / 4500);
     avanceInterludio = 1 - (1 - tiempo) ** 1.55;
     colocarMonarcaInterludio();
     if (tiempo === 1) {
       fotogramaInterludio = 0;
+      interludio.classList.remove('en-vuelo');
       interludio.classList.add('contacto');
     } else {
       fotogramaInterludio = requestAnimationFrame(volar);
@@ -307,6 +296,7 @@ function iniciarInterludio() {
 function posarSinMovimiento() {
   if (!reducirMovimiento.matches) return;
   cancelAnimationFrame(fotogramaInterludio);
+  interludio.classList.remove('en-vuelo');
   fotogramaInterludio = 0;
   avanceInterludio = 1;
   monarcaInterludio.classList.add('visible');
@@ -315,7 +305,6 @@ function posarSinMovimiento() {
 
 const observarInterludio = new IntersectionObserver(([entrada]) => {
   const enPantalla = entrada.intersectionRatio >= .25;
-  monarcaEntrada.classList.toggle('cede-vuelo', enPantalla);
   if (enPantalla) iniciarInterludio();
 }, { threshold: .25 });
 observarInterludio.observe(interludio);
@@ -749,3 +738,202 @@ function cancelarOSeguir(estado) {
 
 botonSaborSonoro.addEventListener('click', () => controlarSonidoAnual('sabor'));
 botonAnaquelSonoro.addEventListener('click', () => controlarSonidoAnual('anaquel'));
+
+const notaAnaquel = document.querySelector('.nota-anaquel');
+if (notaAnaquel && !reducirMovimiento.matches) {
+  notaAnaquel.classList.add('pendiente');
+  const observadorHoja = new IntersectionObserver(([entrada]) => {
+    if (!entrada.isIntersecting) return;
+    observadorHoja.disconnect();
+    notaAnaquel.classList.remove('pendiente');
+    notaAnaquel.classList.add('desdoblada');
+  }, { rootMargin: '0px 0px -40px 0px', threshold: .08 });
+  observadorHoja.observe(notaAnaquel);
+}
+
+function iniciarLluviaCondimentos() {
+  const lienzo = document.querySelector('.lluvia-condimentos');
+  const control = document.querySelector('.control-condimentos');
+  const dibujo = lienzo.getContext('2d');
+  if (!dibujo) return;
+
+  const movil = matchMedia('(max-width: 700px)');
+  const fuente = new Image();
+  const chile = [[310, 25, 22], [87, 213, 19], [147, 296, 22], [185, 310, 22], [778, 331, 18], [1078, 405, 19], [684, 471, 19]];
+  const sal = [[94, 113, 28], [632, 145, 26], [997, 293, 26], [538, 412, 23], [284, 494, 25], [1145, 552, 29], [819, 620, 23]];
+  const papa = [[541, 169, 53], [1525, 222, 54], [1439, 666, 46], [922, 865, 48]];
+  const protegidos = document.querySelectorAll(
+    'main button, .monarca img, .monarca-entrada, .monarca-interludio, .vuelo-sonoro img, .aterriza-inicio img, .aterriza-monarca-final'
+  );
+  const azar = (min, max) => min + Math.random() * (max - min);
+  let ancho = 0;
+  let alto = 0;
+  let particulas = [];
+  let fotograma = 0;
+  let anterior = null;
+  let pausada = false;
+
+  function granito(y) {
+    const tipo = Math.random();
+    const piezas = tipo < .56 ? chile : tipo < .93 ? sal : papa;
+    const [sx, sy, recorte] = piezas[Math.floor(Math.random() * piezas.length)];
+    const borde = Math.random() < .86;
+    const lado = Math.random() < .5;
+    const carril = borde ? (lado ? azar(.02, .25) : azar(.75, .98)) : azar(.28, .72);
+
+    return {
+      sx: sx - recorte / 2, sy: sy - recorte / 2, recorte,
+      x: carril * ancho, y, tam: azar(...(piezas === papa ? [16, 25] : [8, 14])) * (borde ? 1 : .8),
+      velocidad: azar(27, 66), deriva: azar(-5, 5),
+      giro: azar(0, 2 * Math.PI), rotacion: azar(-.65, .65),
+      opacidad: borde ? azar(.94, 1) : azar(.8, .9)
+    };
+  }
+
+  function ajustarLienzo() {
+    const rect = lienzo.getBoundingClientRect();
+    const escala = Math.min(window.devicePixelRatio || 1, 2);
+    ancho = rect.width;
+    alto = rect.height;
+    lienzo.width = Math.round(ancho * escala);
+    lienzo.height = Math.round(alto * escala);
+    dibujo.setTransform(escala, 0, 0, escala, 0, 0);
+    const cantidad = movil.matches ? 15 : 34;
+    particulas = Array.from({ length: cantidad }, (_, i) => granito((i + Math.random()) * alto / cantidad));
+  }
+
+  function pintar(tiempo) {
+    const delta = anterior === null ? 0 : Math.min((tiempo - anterior) / 1000, .05);
+    anterior = tiempo;
+    dibujo.clearRect(0, 0, ancho, alto);
+    const zonas = Array.from(protegidos, elemento => elemento.getBoundingClientRect())
+      .filter(rect => rect.width && rect.height && rect.bottom > 0 && rect.top < alto);
+
+    particulas.forEach((pieza, i) => {
+      pieza.y += pieza.velocidad * delta;
+      pieza.x += pieza.deriva * delta;
+      pieza.giro += pieza.rotacion * delta;
+      if (pieza.y > alto + pieza.tam) {
+        particulas[i] = granito(-18);
+        return;
+      }
+
+      const { x, y, tam, giro, opacidad, sx, sy, recorte } = pieza;
+      if (zonas.some(rect => x + tam > rect.left && x - tam < rect.right &&
+        y + tam > rect.top && y - tam < rect.bottom)) return;
+
+      dibujo.save();
+      dibujo.globalAlpha = opacidad;
+      dibujo.filter = "brightness(1.24) saturate(1.12)";
+      dibujo.translate(x, y);
+      dibujo.rotate(giro);
+      dibujo.drawImage(fuente, sx, sy, recorte, recorte, -tam / 2, -tam / 2, tam, tam);
+      dibujo.restore();
+    });
+
+    fotograma = requestAnimationFrame(pintar);
+  }
+
+  function actualizarLluvia() {
+    cancelAnimationFrame(fotograma);
+    anterior = null;
+    control.hidden = reducirMovimiento.matches;
+    control.textContent = pausada ? 'Reanudar lluvia' : 'Pausar lluvia';
+    if (reducirMovimiento.matches) dibujo.clearRect(0, 0, ancho, alto);
+    else if (!pausada) fotograma = requestAnimationFrame(pintar);
+  }
+
+  fuente.addEventListener('load', () => {
+    ajustarLienzo();
+    actualizarLluvia();
+    window.addEventListener('resize', ajustarLienzo);
+    reducirMovimiento.addEventListener('change', () => {
+      if (!reducirMovimiento.matches) ajustarLienzo();
+      actualizarLluvia();
+    });
+    control.addEventListener('click', () => {
+      pausada = !pausada;
+      actualizarLluvia();
+    });
+  }, { once: true });
+  fuente.src = 'assets/condimentos.png';
+}
+
+iniciarLluviaCondimentos();
+
+function prepararVueloFinal() {
+  const monarca = document.querySelector('#monarca-final');
+  const trayecto = document.querySelector('#trayecto-reflexion');
+  if (!monarca || !trayecto || reducirMovimiento.matches || !('IntersectionObserver' in window)) return;
+
+  const largo = trayecto.getTotalLength();
+  const duracion = 2800;
+  let cuadro = 0;
+  let recorrido = 0;
+  let inicio;
+
+  function colocar() {
+    const matriz = trayecto.getScreenCTM();
+    if (!matriz) return;
+
+    const punto = trayecto.getPointAtLength(largo * recorrido).matrixTransform(matriz);
+    const llegada = trayecto.getPointAtLength(largo).matrixTransform(matriz);
+    monarca.style.transformOrigin = '0 0';
+    monarca.style.transform = 'none';
+    const base = monarca.getBoundingClientRect();
+    const escala = .09 + .91 * recorrido ** 1.3;
+    // El punto de la imagen que coincide con la punta de la estela sigue la curva.
+    const x = punto.x - base.left - (llegada.x - base.left) * escala;
+    const y = punto.y - base.top - (llegada.y - base.top) * escala;
+    monarca.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
+  }
+
+  function terminar() {
+    observador.disconnect();
+    cancelAnimationFrame(cuadro);
+    monarca.removeEventListener('load', colocar);
+    window.removeEventListener('resize', colocar);
+    reducirMovimiento.removeEventListener('change', terminar);
+    monarca.style.removeProperty('transform');
+    monarca.style.removeProperty('transform-origin');
+  }
+
+  function avanzar(tiempo) {
+    inicio ??= tiempo;
+    recorrido = Math.min((tiempo - inicio) / duracion, 1);
+    if (recorrido === 1) {
+      terminar();
+      return;
+    }
+    colocar();
+    cuadro = requestAnimationFrame(avanzar);
+  }
+
+  const observador = new IntersectionObserver(([entrada]) => {
+    if (!entrada.isIntersecting) return;
+    observador.disconnect();
+    cuadro = requestAnimationFrame(avanzar);
+  }, { threshold: .3 });
+
+  colocar();
+  monarca.addEventListener('load', colocar, { once: true });
+  window.addEventListener('resize', colocar);
+  reducirMovimiento.addEventListener('change', terminar, { once: true });
+  observador.observe(monarca.closest('.aterriza-remate'));
+}
+
+prepararVueloFinal();
+
+const tonosResumen = [493.88, 523.25, 329.63];
+document.querySelectorAll('.tarjetas-sabores button').forEach((tarjeta, indice) => {
+  const tocar = () => {
+    if (!reproduccionAnual || reproduccionAnual.pausada) tocarTonoBreve(tonosResumen[indice]);
+  };
+  tarjeta.addEventListener('pointerenter', evento => {
+    if (evento.pointerType === 'mouse') tocar();
+  });
+  tarjeta.addEventListener('click', async () => {
+    if (contextoBarras?.state !== 'running') await habilitarTonos();
+    tocar();
+  });
+});

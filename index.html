@@ -183,20 +183,32 @@
         </div>
       </div>
     </section>
+    <section class="nota-anaquel" id="nota-anaquel" aria-labelledby="titulo-nota-anaquel">
+      <div class="hoja-anaquel">
+        <h2 id="titulo-nota-anaquel">La gráfica muestra las menciones, el sonido identifica el sabor y el año, y la mezcla de notas evoca el momento de dudar antes de elegir.</h2>
+        <p>Cada sabor tiene una nota propia. Al recorrer los años, esa nota cambia de registro, como un estribillo que vuelve y se reconoce aunque suene distinto. La gráfica muestra cuántas veces se mencionó cada sabor. Al escuchar las notas juntas, quise evocar ese instante frente al anaquel en el que se cruzan varios antojos y todavía no sabes qué bolsa vas a abrir.</p>
+      </div>
+    </section>
     <section class="resumen-sabores" id="resumen-sabores" aria-label="Resumen de tendencias por sabor">
       <svg class="resumen-sabores-azul" viewBox="35 45 420 270" preserveAspectRatio="none" aria-hidden="true"><use href="#arte-fondo"/></svg>
       <ol class="tarjetas-sabores">
         <li class="resumen-queso">
-          <strong>49.5K</strong>
-          <p>Menciones estimadas de queso en 2025, su pico anual.</p>
+          <button type="button">
+            <strong>49.5K</strong>
+            <span>Menciones estimadas de queso en 2025, su pico anual.</span>
+          </button>
         </li>
         <li class="resumen-chile">
-          <strong>34.7K</strong>
-          <p>Menciones estimadas de chile en 2025. El picor sigue siendo estructural.</p>
+          <button type="button">
+            <strong>34.7K</strong>
+            <span>Menciones estimadas de chile en 2025. El picor sigue siendo estructural.</span>
+          </button>
         </li>
         <li class="resumen-flamin">
-          <strong>10.6K</strong>
-          <p>Menciones estimadas de Flamin’ Hot en 2026, casi duplicando 2024.</p>
+          <button type="button">
+            <strong>10.6K</strong>
+            <span>Menciones estimadas de Flamin’ Hot en 2026, casi duplicando 2024.</span>
+          </button>
         </li>
       </ol>
       <p class="conclusion-sabores">En conversación estimada, queso y chile son pilares consolidados. Sin embargo, Flamin’ Hot y Chamoy revelan una transición hacia sabores extremos, ácidos e hiperestimulantes.</p>
@@ -218,7 +230,7 @@
         <p class="aterriza-atencion">Lo que te llam<span>ó</span> la atenci<span>ó</span>n</p>
         <svg class="aterriza-estela" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
           <path d="M250 180 C375 176 342 216 379 270 S501 399 599 434" fill="none" stroke="#fff3cf" stroke-width="12" stroke-linecap="round"/>
-          <path d="M250 180 C375 176 342 216 379 270 S501 399 599 434" fill="none" stroke="#1b0bb7" stroke-width="5" stroke-dasharray="11 10" stroke-linecap="round"/>
+          <path id="trayecto-reflexion" d="M250 180 C375 176 342 216 379 270 S501 399 599 434" fill="none" stroke="#1b0bb7" stroke-width="5" stroke-dasharray="11 10" stroke-linecap="round"/>
           <path d="m583 418 25 18-31 7" fill="#1b0bb7" stroke="#fff3cf" stroke-width="3" stroke-linejoin="round"/>
           <path d="m344 197 0-22m8 26 12-20m-5 25 20-10" fill="none" stroke="#ff570d" stroke-width="5" stroke-linecap="square"/>
         </svg>
@@ -227,5 +239,7 @@
       </div>
     </section>
   </main>
+  <canvas class="lluvia-condimentos" aria-hidden="true"></canvas>
+  <button class="control-condimentos" type="button" hidden>Pausar lluvia</button>
 </body>
 </html>
